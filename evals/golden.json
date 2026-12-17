@@ -1,0 +1,1 @@
+[{"must_contain":["Acme Corp","revenue"],"question":"What is Acme Corp revenue?"},{"must_contain":["Nova"],"question":"Who launched the Nova product?"},{"must_contain":["Priya Sharma"],"question":"What did Priya Sharma report?"}]

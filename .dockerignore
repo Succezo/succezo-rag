@@ -1,0 +1,8 @@
+data/
+data-smoke/
+__pycache__/
+*.pyc
+.git/
+tests/
+docs/
+*.md

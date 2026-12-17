@@ -1,0 +1,1 @@
+{"embedding":{"dim":384,"model":"deterministic-hash-v1","provider":"deterministic","version":"1"},"retrieval":{"top_k":8},"routing":{"mode":"local-first"}}

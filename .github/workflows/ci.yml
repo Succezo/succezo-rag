@@ -1,0 +1,24 @@
+name: CI
+
+# Stdlib-only project: no dependencies to install, no build step.
+# The gate is the test suite plus scripts/check.sh, which itself
+# runs a live server smoke test on a scratch port.
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile all modules
+        run: python3 -m compileall -q api common security storage ingestion retrieval generation graph indexing ranking providers agents workflows session orchestration administration observability access connectors mcp knowledge_bases model_registry config jobs
+      - name: Unit + integration tests
+        run: python3 -m unittest discover -s tests
+      - name: Production gate (live smoke + audit checks)
+        run: sh scripts/check.sh
