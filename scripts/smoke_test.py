@@ -1,9 +1,9 @@
 """Live smoke test: starts the server on a test port, exercises the full loop, prints
 only observed values. Usage: python3 scripts/smoke_test.py [port]"""
-import subprocess, sys, os, time, json, urllib.request
+import subprocess, sys, os, time, json, urllib.request, urllib.error, tempfile, socket
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PORT = sys.argv[1] if len(sys.argv) > 1 else "8899"
-DATA = os.path.join(ROOT, "data-smoke")
+PORT = sys.argv[1] if len(sys.argv) > 1 else None
+DATA = None
 def call(method, path, body=None, token=None):
     req = urllib.request.Request(f"http://127.0.0.1:{PORT}{path}", method=method,
         data=json.dumps(body).encode() if body is not None else None,
@@ -11,16 +11,16 @@ def call(method, path, body=None, token=None):
     try:
         with urllib.request.urlopen(req, timeout=15) as r: return r.status, json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e: return e.code, json.loads(e.read() or b"{}")
-def main():
+def run_smoke():
     env = dict(os.environ, RAGOS_PORT=PORT, RAGOS_DATA=DATA)
-    proc = subprocess.Popen([sys.executable, "-m", "api.server"], cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    proc = subprocess.Popen([sys.executable, "-m", "api.server"], cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
     try:
         for _ in range(50):
             try:
                 s, _ = call("GET", "/api/v1/health"); break
             except Exception: time.sleep(0.3)
         print("health", call("GET", "/api/v1/health"))
-        print("register", call("POST", "/api/v1/auth/register", {"username": "admin", "password": "pw123456", "role": "admin"}))
+        print("register status", call("POST", "/api/v1/auth/register", {"username": "admin", "password": "pw123456", "role": "admin"})[0])
         s, login = call("POST", "/api/v1/auth/login", {"username": "admin", "password": "pw123456"}); tok = login["token"]; print("login", s, login.get("role"))
         doc = "Acme Corp reported revenue of 42 million dollars in 2024. Priya Sharma announced the Nova product launch. Acme Corp acquired Beta Ltd."
         print("ingest", call("POST", "/api/v1/documents", {"title": "Report", "format": "txt", "content_text": doc}, tok))
@@ -72,4 +72,22 @@ def main():
         assert len(qb["retrieval"]["results"]) == 0, "smoke: CROSS-TENANT LEAK in query results"
     finally:
         proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+
+
+def main():
+    global PORT, DATA
+    # Use a fresh directory and an available loopback port for every run.
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", int(PORT) if PORT else 0))
+        PORT = str(sock.getsockname()[1])
+    with tempfile.TemporaryDirectory(prefix="succezo-rag-smoke-") as temp_dir:
+        DATA = temp_dir
+        run_smoke()
+
+
 if __name__ == "__main__": main()

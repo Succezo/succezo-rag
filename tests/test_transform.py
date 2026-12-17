@@ -446,7 +446,7 @@ class OptionsHttpTests(unittest.TestCase):
         cls.base = ("127.0.0.1", 8914)
         cls.req = staticmethod(lambda m, p, b=None, t=None, token=None: _req_on(cls.base, m, p, b, token or t))
         import tempfile, os, subprocess, sys, time
-        cls.tmp = tempfile.mkdtemp(prefix="tf19-", dir="/var/tmp")
+        cls.tmp = tempfile.mkdtemp(prefix="tf19-")
         cls.proc = subprocess.Popen(
             [sys.executable, "-m", "api.server"],
             env={**os.environ, "RAGOS_DATA": cls.tmp, "RAGOS_PORT": "8914"},

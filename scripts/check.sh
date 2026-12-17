@@ -3,14 +3,7 @@
 # fresh-DB migration check, smoke. Fails on the first failing stage.
 set -e
 cd "$(dirname "$0")/.."
-# Audit 4, P1-2: the gate used to `rm -rf data-smoke data` at the end,
-# and nothing in the gate creates ./data (smoke uses data-smoke, the
-# fresh-DB check uses a mktemp dir) — so running the gate in a repo
-# with a real local data/ wiped a developer's database. Refuse instead.
-if [ -d data ] && [ "$(ls -A data 2>/dev/null)" ]; then
-  echo "check.sh refuses to run: ./data exists and is not empty (default RAGOS_DATA). Move it aside first." >&2
-  exit 1
-fi
+export PYTHONDONTWRITEBYTECODE=1
 echo "== runtime =="
 python3 --version
 python3 -c "import sys; assert sys.version_info >= (3, 10), 'Python 3.10+ required'"
@@ -40,6 +33,5 @@ python3 -c "import urllib.request; print('health', urllib.request.urlopen('http:
 kill $SRVPID; wait $SRVPID 2>/dev/null || true
 rm -rf "$TMPD"
 echo "== smoke =="
-python3 scripts/smoke_test.py 8899 2>&1 | tail -n 5
-rm -rf data-smoke
+python3 scripts/smoke_test.py
 echo "ALL GATES PASSED"

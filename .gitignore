@@ -20,3 +20,11 @@ __pycache__/
 .ruff_cache/
 dist/
 dist-server/
+# Test output and local runtime data
+/test-results/
+/playwright-report/
+/coverage/
+/htmlcov/
+.coverage
+.coverage.*
+*.log

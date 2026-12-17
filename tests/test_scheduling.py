@@ -314,7 +314,7 @@ class SchedulingHttpTests(unittest.TestCase):
         cls.tmp = tempfile.mkdtemp()
         env = dict(os.environ, RAGOS_DATA=cls.tmp, RAGOS_PORT=str(cls.PORT))
         cls.proc = subprocess.Popen([sys.executable, "-m", "api.server"],
-                                    cwd=os.path.expanduser("~/workspace/enterprise-rag-os"),
+                                    cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                     env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(100):
             try:

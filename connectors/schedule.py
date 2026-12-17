@@ -121,6 +121,8 @@ def _matches(fields, moment):
 def _timezone(tz_name):
     if not tz_name:
         tz_name = "UTC"
+    if tz_name == "UTC":
+        return _dt.timezone.utc
     try:
         from zoneinfo import ZoneInfo
         return ZoneInfo(tz_name)
