@@ -18,6 +18,8 @@ Succezo RAG provides a standard-library Python HTTP service for document ingesti
 
 ## Quick start
 
+Install the time zone database with `python -m pip install -r requirements.txt` for scheduled jobs on Windows and minimal containers. This enables named time zones such as `Asia/Kolkata` when the operating system lacks IANA data.
+
 From the repository root, start the local service with Python 3.10 or later.
 
 ~~~bash
