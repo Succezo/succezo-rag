@@ -473,8 +473,8 @@ class RbacTests(unittest.TestCase):
 
 class UiPresenceTests(unittest.TestCase):
     def test_v121_connector_card_present(self):
-        html = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                                 "api", "ui.html"), encoding="utf-8").read()
+        from pathlib import Path
+        html = (Path(__file__).resolve().parents[1] / "api" / "ui.html").read_text(encoding="utf-8")
         for needle in ("connCard", "conn_kind", "conn_preset", "conn_name", "connCreate",
                        "connList", "connSync", "connToggle", "connDelete",
                        "conn_g_directory", "conn_g_rss", "conn_g_rest",
