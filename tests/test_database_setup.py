@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from common.config import load_config, validate
 from storage.database import (build_pg_dsn, parse_pg_dsn, redact_dsn,
     database_status, effective_pg_dsn, validate_database_fields,
-    test_backend)
+    test_backend as check_backend)
 
 
 class DsnTests(unittest.TestCase):
@@ -151,7 +151,7 @@ class ConnectionTestTests(unittest.TestCase):
     def test_pg_test_reports_extension_flag(self):
         sys.modules["psycopg"] = self._stub(extension=True)
         try:
-            out = test_backend({"vector_store": "pgvector", "pg_dsn": "postgresql://u@h/db"})
+            out = check_backend({"vector_store": "pgvector", "pg_dsn": "postgresql://u@h/db"})
             self.assertEqual(out, {"postgres": "ok", "pgvector_extension": True})
         finally:
             del sys.modules["psycopg"]
@@ -160,12 +160,12 @@ class ConnectionTestTests(unittest.TestCase):
         sys.modules["psycopg"] = self._stub(fail=True)
         try:
             with self.assertRaises(RuntimeError):
-                test_backend({"vector_store": "pgvector", "pg_dsn": "postgresql://u@h/db"})
+                check_backend({"vector_store": "pgvector", "pg_dsn": "postgresql://u@h/db"})
         finally:
             del sys.modules["psycopg"]
 
     def test_sqlite_test_always_passes(self):
-        self.assertEqual(test_backend({"vector_store": "sqlite"}), {"sqlite": "ok"})
+        self.assertEqual(check_backend({"vector_store": "sqlite"}), {"sqlite": "ok"})
 
 
 class WizardTests(unittest.TestCase):
