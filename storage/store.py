@@ -5,6 +5,7 @@ One canonical owner per data type; embeddings keyed by
 (chunk_id, model, version) so incompatible embedding spaces are never mixed."""
 from __future__ import annotations
 import sqlite3, os, json, struct, threading
+import weakref
 from common.util import now_iso
 
 SCHEMA = """
@@ -88,10 +89,22 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_facts_natural ON facts(tenant_id, subject_
 """
 
 class Store:
+    def close(self):
+        """Release the connection once, after any active operation finishes."""
+        with self._lock:
+            self._close_connection()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
     def __init__(self, path):
         self.path = path; os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         self._lock = threading.RLock(); self._in_tx = False; self._tx_depth = 0
         self.conn = sqlite3.connect(path, check_same_thread=False, timeout=30)
+        self._close_connection = weakref.finalize(self, self.conn.close)
         self.conn.row_factory = sqlite3.Row
         with self._lock:
             self.conn.execute("PRAGMA foreign_keys=ON")
